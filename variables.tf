@@ -14,6 +14,14 @@ EOT
     server_id        = string
     start_ip_address = string
   }))
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_server_firewall_rules : (
+        (length(v.name) >= 1 && length(v.name) <= 128) && (can(regex("^[a-zA-Z0-9-_]+$", v.name)))
+      )
+    ])
+    error_message = "all of: must be between 1 and 128 characters; must only contains numbers, characters and `-`, `_`"
+  }
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
