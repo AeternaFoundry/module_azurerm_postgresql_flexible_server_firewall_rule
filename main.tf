@@ -5,5 +5,15 @@ resource "azurerm_postgresql_flexible_server_firewall_rule" "postgresql_flexible
   name             = each.value.name
   server_id        = each.value.server_id
   start_ip_address = each.value.start_ip_address
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
